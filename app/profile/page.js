@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth, onAuthStateChanged, db, doc, getDoc, setDoc } from '@/lib/firebase';
@@ -13,7 +13,8 @@ import {
   ArrowLeftIcon,
 } from '@heroicons/react/24/outline';
 
-export default function Profile() {
+// Component that uses useSearchParams
+function ProfileContent() {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -222,5 +223,18 @@ export default function Profile() {
         </div>
       </div>
     </div>
+  );
+}
+
+// Main export with Suspense boundary
+export default function Profile() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-paper">
+        <div className="spinner"></div>
+      </div>
+    }>
+      <ProfileContent />
+    </Suspense>
   );
 }
