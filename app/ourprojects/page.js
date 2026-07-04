@@ -9,7 +9,9 @@ import {
   FolderIcon,
   CheckCircleIcon,
   ClockIcon,
-  ExclamationCircleIcon
+  ExclamationCircleIcon,
+  ArrowLeftIcon,
+  XMarkIcon
 } from '@heroicons/react/24/outline';
 
 export default function OurProjects() {
@@ -19,6 +21,7 @@ export default function OurProjects() {
   const [user, setUser] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
   const router = useRouter();
 
   useEffect(() => {
@@ -55,7 +58,6 @@ export default function OurProjects() {
   useEffect(() => {
     let filtered = projects;
     
-    // Apply search
     if (searchTerm) {
       filtered = filtered.filter(p => 
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -63,13 +65,27 @@ export default function OurProjects() {
       );
     }
     
-    // Apply type filter
     if (filterType !== 'all') {
       filtered = filtered.filter(p => p.type === filterType);
     }
     
+    if (filterStatus !== 'all') {
+      filtered = filtered.filter(p => p.status === filterStatus);
+    }
+    
     setFilteredProjects(filtered);
-  }, [searchTerm, filterType, projects]);
+  }, [searchTerm, filterType, filterStatus, projects]);
+
+  const getStatusBadge = (status) => {
+    const badges = {
+      pending: 'badge-pending',
+      approved: 'badge-approved',
+      'in-progress': 'badge-progress',
+      completed: 'badge-completed',
+      rejected: 'badge-rejected'
+    };
+    return badges[status] || 'badge-pending';
+  };
 
   const getStatusIcon = (status) => {
     const icons = {
@@ -79,50 +95,49 @@ export default function OurProjects() {
       'completed': <CheckCircleIcon className="w-5 h-5 text-purple-500" />,
       'rejected': <ExclamationCircleIcon className="w-5 h-5 text-red-500" />
     };
-    return icons[status] || <FolderIcon className="w-5 h-5 text-gray-400" />;
+    return icons[status] || <FolderIcon className="w-5 h-5 text-slate-400" />;
   };
 
-  const getStatusColor = (status) => {
-    const colors = {
-      pending: 'bg-yellow-50 border-yellow-200',
-      approved: 'bg-green-50 border-green-200',
-      'in-progress': 'bg-blue-50 border-blue-200',
-      completed: 'bg-purple-50 border-purple-200',
-      rejected: 'bg-red-50 border-red-200'
-    };
-    return colors[status] || 'bg-gray-50 border-gray-200';
-  };
+  const projectTypes = ['all', 'web', 'app', 'saas', 'ai', 'ecommerce', 'crm'];
+  const statusTypes = ['all', 'pending', 'approved', 'in-progress', 'completed', 'rejected'];
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-t-2 border-b-2 border-blue-600"></div>
+        <div className="spinner"></div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-50">
       {/* Navbar */}
-      <nav className="bg-white shadow-sm fixed w-full z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <Link href="/" className="text-2xl font-bold">
-                <span className="gradient-text">Softmax</span>
-                <span className="text-gray-700">.in</span>
+      <nav className="glass fixed w-full z-50 top-0 border-b border-white/20">
+        <div className="container-custom">
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-4">
+              <Link href="/" className="flex items-center gap-2">
+                <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                  <span className="text-white font-bold text-xl">S</span>
+                </div>
+                <span className="text-2xl font-bold">
+                  <span className="gradient-text">Softmax</span>
+                  <span className="text-slate-700">.in</span>
+                </span>
               </Link>
-              <span className="ml-4 text-sm text-gray-500">Our Projects</span>
+              <span className="hidden md:inline text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                All Projects
+              </span>
             </div>
-            <div className="flex items-center space-x-4">
-              <Link href="/dashboard" className="text-gray-700 hover:text-blue-600 transition-colors">
+            <div className="flex items-center gap-4">
+              <Link href="/dashboard" className="text-slate-600 hover:text-indigo-600 transition-colors font-medium">
                 Dashboard
               </Link>
-              <Link href="/pricing" className="text-gray-700 hover:text-blue-600 transition-colors">
+              <Link href="/pricing" className="text-slate-600 hover:text-indigo-600 transition-colors font-medium">
                 Pricing
               </Link>
               {user && (
-                <span className="text-sm text-gray-600 hidden md:block">
+                <span className="hidden md:block text-sm text-slate-600">
                   {user.displayName}
                 </span>
               )}
@@ -132,87 +147,120 @@ export default function OurProjects() {
       </nav>
 
       {/* Main Content */}
-      <div className="pt-20 pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="pt-28 pb-12">
+        <div className="container-custom">
           {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              Our <span className="gradient-text">Projects</span>
-            </h1>
-            <p className="text-gray-600">Browse through all projects and their current status</p>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div>
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-900">
+                Our <span className="gradient-text">Projects</span>
+              </h1>
+              <p className="text-slate-600 mt-1">Browse through all projects and track their progress</p>
+            </div>
+            <Link href="/dashboard" className="btn-secondary flex items-center gap-2 text-sm">
+              <ArrowLeftIcon className="w-4 h-4" />
+              Back to Dashboard
+            </Link>
           </div>
 
-          {/* Search and Filter */}
-          <div className="bg-white rounded-xl shadow-sm p-4 border border-gray-100 mb-8">
+          {/* Search and Filters */}
+          <div className="card-premium mb-8">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1 relative">
-                <MagnifyingGlassIcon className="w-5 h-5 text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2" />
+                <MagnifyingGlassIcon className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 transform -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Search projects..."
-                  className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  className="input-modern pl-12"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <div className="flex items-center gap-2">
-                <FunnelIcon className="w-5 h-5 text-gray-400" />
+              <div className="flex flex-wrap gap-3">
                 <select
-                  className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                  className="input-modern w-auto min-w-[140px]"
                   value={filterType}
                   onChange={(e) => setFilterType(e.target.value)}
                 >
-                  <option value="all">All Types</option>
-                  <option value="web">Website</option>
-                  <option value="app">Mobile App</option>
-                  <option value="saas">SaaS</option>
-                  <option value="ai">AI Automation</option>
-                  <option value="ecommerce">E-Commerce</option>
-                  <option value="crm">CRM/ERP</option>
+                  {projectTypes.map(type => (
+                    <option key={type} value={type}>
+                      {type === 'all' ? 'All Types' : type.charAt(0).toUpperCase() + type.slice(1)}
+                    </option>
+                  ))}
                 </select>
+                <select
+                  className="input-modern w-auto min-w-[140px]"
+                  value={filterStatus}
+                  onChange={(e) => setFilterStatus(e.target.value)}
+                >
+                  {statusTypes.map(status => (
+                    <option key={status} value={status}>
+                      {status === 'all' ? 'All Status' : status.charAt(0).toUpperCase() + status.slice(1)}
+                    </option>
+                  ))}
+                </select>
+                {(filterType !== 'all' || filterStatus !== 'all' || searchTerm) && (
+                  <button
+                    onClick={() => {
+                      setSearchTerm('');
+                      setFilterType('all');
+                      setFilterStatus('all');
+                    }}
+                    className="flex items-center gap-2 px-4 py-2 text-slate-600 hover:text-red-600 transition-colors"
+                  >
+                    <XMarkIcon className="w-5 h-5" />
+                    Clear Filters
+                  </button>
+                )}
               </div>
             </div>
           </div>
 
           {/* Projects Grid */}
           {filteredProjects.length === 0 ? (
-            <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-100">
-              <FolderIcon className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-xl font-semibold text-gray-600">No projects found</h3>
-              <p className="text-gray-500">Try adjusting your search or filter</p>
+            <div className="text-center py-16 card-premium">
+              <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <FolderIcon className="w-10 h-10 text-slate-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-slate-700">No projects found</h3>
+              <p className="text-slate-500 mt-1">Try adjusting your search or filters</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProjects.map((project) => (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredProjects.map((project, index) => (
                 <Link
                   key={project.id}
                   href={`/project/${project.id}`}
-                  className={`block rounded-xl border p-6 transition-all hover:shadow-lg hover:-translate-y-1 ${getStatusColor(project.status)}`}
+                  className="card-premium group animate-slide-up"
+                  style={{ animationDelay: `${index * 50}ms` }}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="p-2 bg-white rounded-lg shadow-sm">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
                       {getStatusIcon(project.status)}
                     </div>
-                    <span className={`text-xs font-semibold px-2 py-1 rounded-full ${getStatusColor(project.status)}`}>
+                    <span className={`text-xs font-semibold px-3 py-1 rounded-full ${getStatusBadge(project.status)}`}>
                       {project.status}
                     </span>
                   </div>
-                  <h3 className="font-semibold text-gray-900 text-lg mb-1">{project.name}</h3>
-                  <p className="text-sm text-gray-600 line-clamp-2 mb-3">{project.description}</p>
+                  <h3 className="font-semibold text-slate-900 text-lg mb-1 group-hover:text-indigo-600 transition-colors">
+                    {project.name}
+                  </h3>
+                  <p className="text-sm text-slate-600 line-clamp-2 mb-3">{project.description}</p>
                   <div className="flex flex-wrap gap-2">
-                    <span className="text-xs px-2 py-1 bg-white/70 rounded-full">
+                    <span className="text-xs px-3 py-1 bg-slate-100 rounded-full text-slate-600 capitalize">
                       {project.type}
                     </span>
                     {project.budget && (
-                      <span className="text-xs px-2 py-1 bg-white/70 rounded-full">
+                      <span className="text-xs px-3 py-1 bg-slate-100 rounded-full text-slate-600">
                         {project.budget}
                       </span>
                     )}
                   </div>
                   {project.statusLog && project.statusLog.length > 0 && (
-                    <div className="mt-3 pt-3 border-t border-gray-200">
-                      <p className="text-xs text-gray-500">
-                        Last updated: {new Date(project.statusLog[project.statusLog.length - 1].timestamp).toLocaleDateString()}
+                    <div className="mt-4 pt-4 border-t border-slate-100">
+                      <p className="text-xs text-slate-400 flex items-center gap-1">
+                        <ClockIcon className="w-3 h-3" />
+                        Updated: {new Date(project.statusLog[project.statusLog.length - 1].timestamp).toLocaleDateString()}
                       </p>
                     </div>
                   )}
